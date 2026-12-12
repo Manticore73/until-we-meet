@@ -1,0 +1,9 @@
+{
+  "name": "meet-next-countdown",
+  "version": "1.0.0",
+  "description": "Cute 8-bit Pastel Game Boy Color countdown app for when you meet next",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

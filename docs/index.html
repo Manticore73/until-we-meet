@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Until We Meet Next ♥</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Floating 8-bit hearts layer -->
+  <div id="floating-hearts" aria-hidden="true"></div>
+
+  <!-- Reunion heart explosion canvas -->
+  <canvas id="explosion-canvas" aria-hidden="true"></canvas>
+
+  <main class="gbc-shell">
+    <!-- Top Game Boy Color bezel bar -->
+    <header class="gbc-top-bar">
+      <div class="power-indicator">
+        <span class="power-led"></span>
+        <span class="power-label">POWER</span>
+      </div>
+      <div class="gbc-brand">GAME BOY <span class="brand-color">♥</span></div>
+      <button id="open-settings-btn" class="pixel-btn pixel-btn-sm" title="Set meeting time & names">
+        ★ SET DATE
+      </button>
+    </header>
+
+    <!-- Main Pastel LCD Screen -->
+    <section class="lcd-screen">
+      <!-- Title Banner -->
+      <div class="title-banner">
+        <span class="pixel-star">✦</span>
+        <h1 id="countdown-title">Until we meet next</h1>
+        <span class="pixel-star">✦</span>
+      </div>
+
+      <!-- Target Date Subtitle -->
+      <p id="target-date-display" class="target-subtitle">Loading meeting time...</p>
+
+      <!-- 8-Bit Countdown Digits -->
+      <div class="countdown-grid" role="timer" aria-live="polite">
+        <div class="time-box">
+          <div id="cd-days" class="time-value">00</div>
+          <div class="time-label">DAYS</div>
+        </div>
+        <div class="time-sep">:</div>
+        <div class="time-box">
+          <div id="cd-hours" class="time-value">00</div>
+          <div class="time-label">HRS</div>
+        </div>
+        <div class="time-sep">:</div>
+        <div class="time-box">
+          <div id="cd-mins" class="time-value">00</div>
+          <div class="time-label">MIN</div>
+        </div>
+        <div class="time-sep">:</div>
+        <div class="time-box">
+          <div id="cd-secs" class="time-value">00</div>
+          <div class="time-label">SEC</div>
+        </div>
+      </div>
+
+      <!-- Pixel Walking Stage (Pokémon GBC Route in Pastel) -->
+      <div class="stage-wrapper">
+        <div id="pixel-stage" class="pixel-stage">
+          <!-- Pastel Pixel Sky & Clouds -->
+          <div class="sky-clouds" aria-hidden="true">
+            <div class="pixel-cloud cloud-1"></div>
+            <div class="pixel-cloud cloud-2"></div>
+            <div class="pixel-cloud cloud-3"></div>
+          </div>
+
+          <!-- Center Reunion Heart (visible when reunited) -->
+          <div id="reunion-heart" class="reunion-heart hidden" aria-hidden="true">
+            <canvas id="reunion-heart-canvas" width="48" height="48"></canvas>
+          </div>
+
+          <!-- Girl Character (starts on left, walks right) -->
+          <div id="girl-actor" class="actor actor-girl">
+            <div id="girl-label" class="actor-name">Her</div>
+            <canvas id="girl-canvas" width="64" height="80"></canvas>
+          </div>
+
+          <!-- Boy Character (starts on right, walks left) -->
+          <div id="boy-actor" class="actor actor-boy">
+            <div id="boy-label" class="actor-name">Him</div>
+            <canvas id="boy-canvas" width="64" height="80"></canvas>
+          </div>
+
+          <!-- Pastel Pixel Ground / Path -->
+          <div class="pixel-ground" aria-hidden="true">
+            <div class="grass-tufts"></div>
+            <div class="cobble-path"></div>
+          </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="progress-row">
+          <span class="progress-text">JOURNEY</span>
+          <div class="progress-track">
+            <div id="progress-fill" class="progress-fill" style="width: 0%"></div>
+          </div>
+          <span id="progress-pct" class="progress-text">0%</span>
+        </div>
+      </div>
+
+      <!-- Pokémon-Style Dialogue Box -->
+      <div id="dialogue-box" class="dialogue-box">
+        <div class="dialogue-inner">
+          <p id="dialogue-text" class="dialogue-text">Counting down every second until we're together! ♥</p>
+          <span class="dialogue-cursor" aria-hidden="true">▼</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Game Boy Controls (decorative + interactive shortcuts) -->
+    <footer class="gbc-controls">
+      <div class="dpad" aria-hidden="true">
+        <div class="dpad-v"></div>
+        <div class="dpad-h"></div>
+        <div class="dpad-center"></div>
+      </div>
+      <div class="center-pills">
+        <button id="preview-reunion-btn" class="pill-btn" title="Preview what happens at 00:00:00:00">
+          PREVIEW ♥
+        </button>
+        <button id="copy-link-btn" class="pill-btn" title="Copy shareable link with this countdown">
+          COPY LINK
+        </button>
+      </div>
+      <div class="ab-buttons">
+        <button id="btn-b" class="round-btn" title="Spawn extra hearts">B</button>
+        <button id="btn-a" class="round-btn round-btn-a" title="Open settings">A</button>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">★ SET NEXT MEETING</h2>
+        <button id="close-settings-btn" class="pixel-btn pixel-btn-sm" aria-label="Close">✕</button>
+      </div>
+
+      <form id="settings-form" class="settings-form">
+        <label class="form-field">
+          <span>COUNTDOWN TITLE</span>
+          <input type="text" id="input-title" maxlength="60" placeholder="Until we meet in NYC" required />
+        </label>
+
+        <div class="form-row">
+          <label class="form-field">
+            <span>GIRL'S NAME</span>
+            <input type="text" id="input-girl-name" maxlength="20" placeholder="Her" required />
+          </label>
+          <label class="form-field">
+            <span>BOY'S NAME</span>
+            <input type="text" id="input-boy-name" maxlength="20" placeholder="Him" required />
+          </label>
+        </div>
+
+        <label class="form-field">
+          <span>NEXT MEETING DATE &amp; TIME</span>
+          <input type="datetime-local" id="input-target-time" required />
+        </label>
+
+        <p class="form-hint">Saving resets the walking start point to right now so both characters walk from the edges toward the center.</p>
+
+        <div class="modal-actions">
+          <button type="button" id="cancel-settings-btn" class="pixel-btn pixel-btn-ghost">CANCEL</button>
+          <button type="submit" class="pixel-btn pixel-btn-primary">SAVE ♥</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="sprites.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
