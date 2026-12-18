@@ -306,7 +306,7 @@ function tick() {
   const mins = Math.floor((totalSec % 3600) / 60);
   const secs = totalSec % 60;
 
-  els.days.textContent = pad2(days);
+  els.days.textContent = days > 0 ? String(days * 1000) : '00';
   els.hours.textContent = pad2(hours);
   els.mins.textContent = pad2(mins);
   els.secs.textContent = pad2(secs);
